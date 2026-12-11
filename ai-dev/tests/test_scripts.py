@@ -297,14 +297,16 @@ class TestManifestValidation:
         ai_dev_dir = Path(__file__).parent.parent
         for yaml_file in ai_dev_dir.rglob("*.yaml"):
             # Skip test data files
-            if "tests" in str(yaml_file):
+            if "tests" in yaml_file.relative_to(ai_dev_dir).parts:
                 continue
 
-            _result = subprocess.run(
-                ["yamllint", "-d", "relaxed", str(yaml_file)], capture_output=True
+            result = subprocess.run(
+                ["yamllint", "-d", "relaxed", str(yaml_file)],
+                capture_output=True,
+                text=True,
             )
-            # Don't fail on warnings, just errors
-            # assert _result.returncode == 0, f"YAML lint failed for {yaml_file}"
+            # Without --strict, yamllint returns zero for warnings alone.
+            assert result.returncode == 0, result.stdout + result.stderr
 
     def test_ingressroute_has_no_embedded_default_auth(self):
         """Ingress must not ship the historical default user/password secret."""

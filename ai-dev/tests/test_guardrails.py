@@ -552,6 +552,10 @@ exec "{_bash_path(Path(real_git))}" "$@"
             "HUMAN_APPROVED": "false",
             "OPEN_PR": "false",
         }
+        # setup-python can require its library directory to run the retriever.
+        # Keep the child environment isolated from other runner variables.
+        if os.environ.get("LD_LIBRARY_PATH"):
+            base_env["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH"]
         if env_overrides:
             base_env.update(env_overrides)
 
